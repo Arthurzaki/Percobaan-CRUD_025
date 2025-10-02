@@ -1,0 +1,79 @@
+﻿@{
+    ViewData["Title"] = "CRUD Kategori";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content">
+    <div class="container-fluid">
+        <h2>CRUD Kategori (LocalStorage)</h2>
+        <form id="categoryForm" class="mb-3">
+            <input type="hidden" id="categoryId" />
+            <div class="form-group">
+                <label>Nama Kategori</label>
+                <input type="text" id="categoryName" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+        </form>
+
+        <table class="table table-bordered" id="categoryTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+    let categories = JSON.parse(localStorage.getItem("categories")) || [];
+    let editId = null;
+
+    function renderTable() {
+        const tbody = document.querySelector("#categoryTable tbody");
+        tbody.innerHTML = "";
+        categories.forEach((cat, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${cat.name}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="editCategory(${index})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCategory(${index})">Hapus</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    document.getElementById("categoryForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const name = document.getElementById("categoryName").value;
+
+        if (editId !== null) {
+            categories[editId].name = name;
+            editId = null;
+        } else {
+            categories.push({ name });
+        }
+
+        localStorage.setItem("categories", JSON.stringify(categories));
+        document.getElementById("categoryForm").reset();
+        renderTable();
+    });
+
+    function editCategory(index) {
+        document.getElementById("categoryName").value = categories[index].name;
+        editId = index;
+    }
+
+    function deleteCategory(index) {
+        categories.splice(index, 1);
+        localStorage.setItem("categories", JSON.stringify(categories));
+        renderTable();
+    }
+
+    renderTable();
+</script>
